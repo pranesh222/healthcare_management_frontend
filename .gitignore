@@ -1,0 +1,15 @@
+/node_modules
+/dist
+/.angular
+/coverage
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+npm-debug.log
+yarn-error.log
+
+# Environment files (if they contain secrets)
+.env
