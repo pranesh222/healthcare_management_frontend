@@ -27,109 +27,112 @@ import { AuthService } from '../../core/auth.service';
     NgIf
   ],
   template: `
-    <div class="flex items-center justify-center min-h-screen bg-slate-50 px-4 py-8">
-      <mat-card class="w-full max-w-lg p-6 sm:p-8">
-        <div class="flex flex-col items-center mb-6">
-          <div class="p-3 bg-green-100 rounded-full text-green-600 mb-2">
-            <mat-icon class="scale-125">person_add</mat-icon>
+    <div class="auth-bg">
+      <mat-card class="auth-card p-8">
+        <div class="auth-header">
+          <div class="auth-icon-container bg-primary-100 text-primary-600">
+            <mat-icon class="scale-150">person_add</mat-icon>
           </div>
-          <h2 class="text-2xl font-bold text-slate-800">Create Account</h2>
-          <p class="text-sm text-slate-500">Register a new profile to get started</p>
+          <h2 class="auth-title">Create Account</h2>
+          <p class="auth-subtitle">Join CareFlow medical platform</p>
         </div>
 
-        <!-- Auth Status Debug -->
-        <div class="bg-blue-50 p-3 rounded-lg border border-blue-200 text-sm mb-4">
-          <p><strong>Status:</strong> {{ isLoggedIn ? '✅ Logged in as Admin' : '❌ Not logged in (Patient registration only)' }}</p>
-        </div>
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-1">
+          <div class="form-grid">
+            <!-- Email -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Email Address</mat-label>
+              <input matInput type="email" formControlName="email" placeholder="name@example.com">
+              <mat-icon matPrefix class="mr-2 text-slate-400">email</mat-icon>
+              <mat-error *ngIf="registerForm.get('email')?.hasError('required')">Email is required</mat-error>
+              <mat-error *ngIf="registerForm.get('email')?.hasError('email')">Invalid email address</mat-error>
+            </mat-form-field>
 
-        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
-          <!-- Email -->
-          <mat-form-field appearance="outline" class="w-full">
-            <mat-label>Email Address</mat-label>
-            <input matInput type="email" formControlName="email" placeholder="name@example.com">
-            <mat-error *ngIf="registerForm.get('email')?.hasError('required')">Email is required</mat-error>
-            <mat-error *ngIf="registerForm.get('email')?.hasError('email')">Invalid email address</mat-error>
-          </mat-form-field>
+            <!-- Password -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Password</mat-label>
+              <input matInput type="password" formControlName="password" placeholder="Min 6 characters">
+              <mat-icon matPrefix class="mr-2 text-slate-400">lock</mat-icon>
+              <mat-error *ngIf="registerForm.get('password')?.hasError('required')">Password is required</mat-error>
+              <mat-error *ngIf="registerForm.get('password')?.hasError('minlength')">Too short (min 6)</mat-error>
+            </mat-form-field>
 
-          <!-- Password -->
-          <mat-form-field appearance="outline" class="w-full">
-            <mat-label>Password</mat-label>
-            <input matInput type="password" formControlName="password" placeholder="At least 6 characters">
-            <mat-error *ngIf="registerForm.get('password')?.hasError('required')">Password is required</mat-error>
-            <mat-error *ngIf="registerForm.get('password')?.hasError('minlength')">Password must be at least 6 characters long</mat-error>
-          </mat-form-field>
-
-          <!-- Role selection -->
-          <mat-form-field appearance="outline" class="w-full">
-            <mat-label>Account Role</mat-label>
-            <mat-select formControlName="role">
-              <mat-option value="PATIENT">Patient</mat-option>
-              <mat-option value="DOCTOR">Doctor</mat-option>
-              <mat-option value="ADMIN">Administrator</mat-option>
-            </mat-select>
-          </mat-form-field>
+            <!-- Role selection -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Account Role</mat-label>
+              <mat-select formControlName="role">
+                <mat-option value="PATIENT">Patient</mat-option>
+                <mat-option value="DOCTOR">Doctor</mat-option>
+                <mat-option value="ADMIN">Administrator</mat-option>
+              </mat-select>
+              <mat-icon matPrefix class="mr-2 text-slate-400">badge</mat-icon>
+            </mat-form-field>
+          </div>
 
           <!-- Admin notice -->
-          <div *ngIf="registerForm.get('role')?.value !== 'PATIENT'" class="bg-amber-50 text-amber-800 p-3 rounded-lg border border-amber-200 text-xs mb-2">
-            <strong>Security Notice:</strong> Non-patient accounts require authorization. You must be logged in as an Administrator to create a Doctor or Admin user.
+          <div *ngIf="registerForm.get('role')?.value !== 'PATIENT'" class="bg-amber-50 text-amber-800 p-3 rounded-lg border border-amber-100 text-[10px] mb-4 leading-tight">
+            <strong>Note:</strong> Non-patient accounts require Administrator authorization to be created.
           </div>
 
           <!-- Conditional Patient Profile Fields -->
-          <div *ngIf="registerForm.get('role')?.value === 'PATIENT'" formGroupName="patient_profile" class="flex flex-col gap-4">
-            <mat-form-field appearance="outline" class="w-full">
-              <mat-label>Date of Birth</mat-label>
+          <div *ngIf="registerForm.get('role')?.value === 'PATIENT'" formGroupName="patient_profile" class="form-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Birth Date</mat-label>
               <input matInput type="date" formControlName="date_of_birth">
-              <mat-error *ngIf="registerForm.get('patient_profile.date_of_birth')?.hasError('required')">Date of birth is required</mat-error>
+              <mat-error *ngIf="registerForm.get('patient_profile.date_of_birth')?.hasError('required')">Required</mat-error>
             </mat-form-field>
 
-            <mat-form-field appearance="outline" class="w-full">
-              <mat-label>Phone Number</mat-label>
-              <input matInput type="text" formControlName="phone_number" placeholder="+1 (555) 123-4567">
-              <mat-error *ngIf="registerForm.get('patient_profile.phone_number')?.hasError('required')">Phone number is required</mat-error>
+            <mat-form-field appearance="outline">
+              <mat-label>Phone</mat-label>
+              <input matInput type="text" formControlName="phone_number" placeholder="Phone">
+              <mat-error *ngIf="registerForm.get('patient_profile.phone_number')?.hasError('required')">Required</mat-error>
             </mat-form-field>
           </div>
 
           <!-- Conditional Doctor Profile Fields -->
-          <div *ngIf="registerForm.get('role')?.value === 'DOCTOR'" formGroupName="doctor_profile" class="flex flex-col gap-4">
-            <mat-form-field appearance="outline" class="w-full">
+          <div *ngIf="registerForm.get('role')?.value === 'DOCTOR'" formGroupName="doctor_profile" class="form-grid">
+            <mat-form-field appearance="outline">
               <mat-label>Specialty</mat-label>
-              <input matInput type="text" formControlName="specialty" placeholder="e.g. Cardiology, Pediatrics">
-              <mat-error *ngIf="registerForm.get('doctor_profile.specialty')?.hasError('required')">Specialty is required</mat-error>
+              <input matInput type="text" formControlName="specialty" placeholder="e.g. Cardiology">
+              <mat-error *ngIf="registerForm.get('doctor_profile.specialty')?.hasError('required')">Required</mat-error>
             </mat-form-field>
 
-            <mat-form-field appearance="outline" class="w-full">
-              <mat-label>License Number</mat-label>
-              <input matInput type="text" formControlName="license_number" placeholder="e.g. LIC-12345">
-              <mat-error *ngIf="registerForm.get('doctor_profile.license_number')?.hasError('required')">License number is required</mat-error>
+            <mat-form-field appearance="outline">
+              <mat-label>License</mat-label>
+              <input matInput type="text" formControlName="license_number" placeholder="License #">
+              <mat-error *ngIf="registerForm.get('doctor_profile.license_number')?.hasError('required')">Required</mat-error>
             </mat-form-field>
           </div>
 
           <!-- Error Alert -->
-          <div *ngIf="errorMessage" class="bg-red-50 text-red-600 p-3 rounded-lg border border-red-200 text-sm">
+          <div *ngIf="errorMessage" class="bg-red-50 text-red-600 p-3 rounded-lg border border-red-100 text-sm mb-4">
             {{ errorMessage }}
           </div>
 
           <!-- Success Alert -->
-          <div *ngIf="successMessage" class="bg-green-50 text-green-700 p-3 rounded-lg border border-green-200 text-sm flex flex-col gap-2">
-            <div>{{ successMessage }}</div>
+          <div *ngIf="successMessage" class="bg-primary-50 text-primary-700 p-4 rounded-lg border border-primary-100 text-sm flex flex-col gap-3 mb-4">
+            <div class="flex items-center gap-2 font-medium">
+              <mat-icon class="text-primary-600">check_circle</mat-icon>
+              <span>{{ successMessage }}</span>
+            </div>
             <div class="flex gap-2">
-              <button mat-stroked-button routerLink="/login" class="flex-1 text-sm">Go to Login</button>
-              <button mat-stroked-button (click)="registerAnother()" class="flex-1 text-sm">Register Another</button>
+              <button mat-flat-button routerLink="/login" class="flex-1 bg-primary-600 text-white text-xs">Sign In Now</button>
+              <button mat-stroked-button (click)="registerAnother()" class="flex-1 text-xs">Add Another</button>
             </div>
           </div>
 
           <!-- Submit Button -->
-          <button mat-flat-button color="primary" type="submit" 
+          <button mat-flat-button type="submit"
                   [disabled]="registerForm.invalid || isLoading" 
-                  class="w-full h-12 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
+                  class="primary-btn bg-primary-600 text-white hover:bg-primary-700">
             <mat-spinner diameter="20" *ngIf="isLoading" color="accent"></mat-spinner>
-            <span *ngIf="!isLoading">Register Account</span>
+            <span *ngIf="!isLoading">Create Account</span>
           </button>
         </form>
 
-        <div class="mt-6 text-center text-sm text-slate-600">
+        <div class="mt-8 text-center text-sm text-slate-600">
           Already have an account? 
-          <a routerLink="/login" class="text-blue-600 hover:underline font-medium">Sign in here</a>
+          <a routerLink="/login" class="text-primary-600 hover:text-primary-700 font-bold transition-colors">Sign in here</a>
         </div>
       </mat-card>
     </div>
