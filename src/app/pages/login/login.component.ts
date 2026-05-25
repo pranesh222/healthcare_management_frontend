@@ -25,21 +25,22 @@ import { AuthService } from '../../core/auth.service';
     NgIf
   ],
   template: `
-    <div class="flex items-center justify-center min-h-screen bg-slate-50 px-4">
-      <mat-card class="w-full max-w-md p-6 sm:p-8">
-        <div class="flex flex-col items-center mb-6">
-          <div class="p-3 bg-blue-100 rounded-full text-blue-600 mb-2">
-            <mat-icon class="scale-125">local_hospital</mat-icon>
+    <div class="auth-bg">
+      <mat-card class="auth-card p-8">
+        <div class="auth-header">
+          <div class="auth-icon-container bg-primary-100 text-primary-600">
+            <mat-icon class="scale-150">local_hospital</mat-icon>
           </div>
-          <h2 class="text-2xl font-bold text-slate-800">Welcome to CareFlow</h2>
-          <p class="text-sm text-slate-500">Sign in to manage your medical services</p>
+          <h2 class="auth-title">CareFlow</h2>
+          <p class="auth-subtitle">Sign in to your account</p>
         </div>
 
-        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-2">
           <!-- Email Field -->
           <mat-form-field appearance="outline" class="w-full">
             <mat-label>Email Address</mat-label>
             <input matInput type="email" formControlName="email" placeholder="name@example.com">
+            <mat-icon matPrefix class="mr-2 text-slate-400">email</mat-icon>
             <mat-error *ngIf="loginForm.get('email')?.hasError('required')">Email is required</mat-error>
             <mat-error *ngIf="loginForm.get('email')?.hasError('email')">Invalid email address</mat-error>
           </mat-form-field>
@@ -48,26 +49,27 @@ import { AuthService } from '../../core/auth.service';
           <mat-form-field appearance="outline" class="w-full">
             <mat-label>Password</mat-label>
             <input matInput type="password" formControlName="password" placeholder="Enter password">
+            <mat-icon matPrefix class="mr-2 text-slate-400">lock</mat-icon>
             <mat-error *ngIf="loginForm.get('password')?.hasError('required')">Password is required</mat-error>
           </mat-form-field>
 
           <!-- Error Alert -->
-          <div *ngIf="errorMessage" class="bg-red-50 text-red-600 p-3 rounded-lg border border-red-200 text-sm">
+          <div *ngIf="errorMessage" class="bg-red-50 text-red-600 p-3 rounded-lg border border-red-100 text-sm mb-2 animate-pulse">
             {{ errorMessage }}
           </div>
 
           <!-- Submit Button -->
-          <button mat-flat-button color="primary" type="submit" 
+          <button mat-flat-button type="submit"
                   [disabled]="loginForm.invalid || isLoading" 
-                  class="w-full h-12 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
+                  class="primary-btn bg-primary-600 text-white hover:bg-primary-700">
             <mat-spinner diameter="20" *ngIf="isLoading" color="accent"></mat-spinner>
             <span *ngIf="!isLoading">Sign In</span>
           </button>
         </form>
 
-        <div class="mt-6 text-center text-sm text-slate-600">
-          Don't have an account? 
-          <a routerLink="/register" class="text-blue-600 hover:underline font-medium">Sign up here</a>
+        <div class="mt-8 text-center text-sm text-slate-600">
+          New to CareFlow?
+          <a routerLink="/register" class="text-primary-600 hover:text-primary-700 font-bold transition-colors">Create account</a>
         </div>
       </mat-card>
     </div>

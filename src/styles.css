@@ -9,8 +9,49 @@ html, body {
   background-color: #f8fafc;
 }
 
-/* Custom Mat Card layout extensions */
+/* Custom Mat Card layout extensions (default) */
 .mat-mdc-card {
   border-radius: 8px !important;
   box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05) !important;
+}
+
+/* Auth Page Utilities */
+@layer components {
+  .auth-bg {
+    @apply min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 px-4 py-12;
+  }
+
+  .auth-card {
+    @apply w-full max-w-[440px] overflow-hidden !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1) !important;
+  }
+
+  .auth-header {
+    @apply flex flex-col items-center mb-8;
+  }
+
+  .auth-icon-container {
+    @apply p-4 rounded-2xl mb-4 transition-transform hover:scale-110;
+  }
+
+  .auth-title {
+    @apply text-3xl font-extrabold text-slate-900 tracking-tight;
+  }
+
+  .auth-subtitle {
+    @apply text-slate-500 mt-1;
+  }
+
+  .form-grid {
+    @apply grid grid-cols-1 sm:grid-cols-2 gap-x-4;
+  }
+
+  .full-width {
+    @apply col-span-1 sm:col-span-2;
+  }
+
+  .primary-btn {
+    @apply w-full h-12 text-base font-semibold rounded-xl transition-all active:scale-[0.98] disabled:opacity-70 disabled:pointer-events-none shadow-lg shadow-primary-500/30;
+  }
 }
